@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Котопатия - Лучшие котики!</title>
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+        }
+        
+        body { 
+            font-family: Arial, sans-serif; 
+            background: #f9f9f9; 
+            line-height: 1.6;
+        }
+        
+        .navbar { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            padding: 1rem 5%; 
+            background: white; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+        }
+        
+        .hero { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            color: white; 
+            padding: 100px 5%; 
+            text-align: center; 
+        }
+        
+        .hero h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .cats-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
+            gap: 2rem; 
+            padding: 2rem 5%; 
+        }
+        
+        .cat-card { 
+            background: white; 
+            border-radius: 10px; 
+            overflow: hidden; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .cat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .cat-media { 
+            width: 100%; 
+            height: 250px; 
+            object-fit: cover; 
+        }
+        
+        .cat-info { 
+            padding: 1.5rem; 
+        }
+        
+        .cat-info h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+            font-size: 1.3rem;
+        }
+        
+        .cat-info p {
+            color: #666;
+        }
+        
+        .upload-form { 
+            max-width: 500px; 
+            margin: 2rem auto; 
+            padding: 2rem; 
+            background: white; 
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .upload-form h3 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+        
+        .upload-form input, 
+        .upload-form textarea { 
+            width: 100%; 
+            padding: 12px; 
+            margin: 8px 0; 
+            border: 1px solid #ddd; 
+            border-radius: 5px; 
+            font-size: 1rem;
+        }
+        
+        .upload-form textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        
+        button { 
+            background: #ff6b6b; 
+            color: white; 
+            border: none; 
+            padding: 12px 24px; 
+            border-radius: 5px; 
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #ff5252;
+        }
+        
+        .no-cats {
+            text-align: center;
+            color: #666;
+            padding: 3rem;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <h1>🐱 Котопатия</h1>
+            <div>
+                <button onclick="showUpload()">➕ Добавить котика</button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h2>Добро пожаловать в мир котиков! 🐾</h2>
+            <p>Поделитесь фото своих пушистых друзей</p>
+        </section>
+
+        <div id="uploadForm" class="upload-form" style="display: none;">
+            <h3>Добавить нового котика</h3>
+            <input type="text" id="catName" placeholder="Как зовут котика?">
+            <textarea id="catDescription" placeholder="Расскажите о нем..."></textarea>
+            <input type="file" id="catImage" accept="image/*">
+            <button onclick="addCat()">📸 Опубликовать котика</button>
+            <button type="button" onclick="hideUpload()" style="background: #666; margin-left: 10px;">Отмена</button>
+        </div>
+
+        <div id="catsGrid" class="cats-grid">
+            <!-- Здесь появятся котики -->
+        </div>
+    </main>
+
+    <script>
+        // Здесь будут все наши котики
+        let cats = JSON.parse(localStorage.getItem('cats')) || [];
+        
+        // Показать форму добавления
+        function showUpload() {
+            document.getElementById('uploadForm').style.display = 'block';
+        }
+        
+        // Скрыть форму добавления
+        function hideUpload() {
+            document.getElementById('uploadForm').style.display = 'none';
+            // Очищаем форму
+            document.getElementById('catName').value = '';
+            document.getElementById('catDescription').value = '';
+            document.getElementById('catImage').value = '';
+        }
+        
+        // Добавить нового котика
+        function addCat() {
+            const name = document.getElementById('catName').value || 'Безымянный котик';
+            const description = document.getElementById('catDescription').value || 'Очень милый котик!';
+            const file = document.getElementById('catImage').files[0];
+            
+            // Создаем объект котика
+            const cat = { 
+                id: Date.now(), // Уникальный ID
+                name: name, 
+                description: description,
+                date: new Date().toLocaleDateString('ru-RU')
+            };
+            
+            // Если выбрали файл
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    cat.imageUrl = e.target.result; // Сохраняем картинку
+                    saveCat(cat); // Сохраняем котика
+                };
+                reader.readAsDataURL(file);
+            } else {
+                // Если файл не выбран
+                saveCat(cat);
+            }
+        }
+        
+        // Сохранить котика
+        function saveCat(cat) {
+            cats.unshift(cat); // Добавляем в начало массива
+            localStorage.setItem('cats', JSON.stringify(cats)); // Сохраняем в браузере
+            updateGallery(); // Обновляем галерею
+            hideUpload(); // Скрываем форму
+            alert('Котик успешно добавлен! 🎉');
+        }
+        
+        // Обновить галерею
+        function updateGallery() {
+            const grid = document.getElementById('catsGrid');
+            
+            if (cats.length === 0) {
+                grid.innerHTML = '<div class="no-cats">😿 Пока нет котиков. Будьте первым!</div>';
+                return;
+            }
+            
+            grid.innerHTML = cats.map(cat => `
+                <div class="cat-card">
+                    ${cat.imageUrl ? 
+                        `<img src="${cat.imageUrl}" class="cat-media" alt="${cat.name}">` : 
+                        '<div class="cat-media" style="background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 4rem;">🐱</div>'
+                    }
+                    <div class="cat-info">
+                        <h3>${cat.name}</h3>
+                        <p>${cat.description}</p>
+                        <small style="color: #999; margin-top: 10px; display: block;">Добавлено: ${cat.date}</small>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Загружаем котиков при запуске страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            updateGallery();
+        });
+    </script>
+</body>
+</html>
